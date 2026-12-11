@@ -1,0 +1,103 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GOFLAGS: -mod=readonly
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+        with:
+          cache: true
+
+      - name: Go format
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))"
+
+      - name: Go vet
+        run: go vet ./...
+
+      - name: Go lint
+        run: mise run lint
+
+      - name: Go test
+        run: mise run test
+
+      - name: Go vulnerability check
+        run: mise run vuln
+
+      - name: Formal proof
+        run: mise run proof
+
+      - name: Web install
+        run: cd web && bun install --frozen-lockfile
+
+      - name: Web lint
+        run: cd web && bun --bun run lint
+
+      - name: Web check
+        run: cd web && bun --bun run check
+
+      - name: Web build
+        run: cd web && bun --bun run build
+
+      - name: Embed web assets and build binary
+        run: |
+          mkdir -p internal/web/dist
+          rm -rf internal/web/dist/*
+          cp -R web/dist/. internal/web/dist/
+          touch internal/web/dist/.gitkeep
+          go build ./...
+
+      - name: Install Playwright Chromium
+        run: cd web && bunx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: mise run e2e
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 7
+
+      - name: Docker build
+        run: docker build -t sembilan:ci .
+
+      - name: JavaScript audit
+        run: cd web && bun audit --audit-level=high
+
+      - name: Go module verification
+        run: go mod verify
+
+      - name: Repository hygiene scan
+        run: |
+          set -eu
+          if git grep -nE 'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':!web/bun.lock'; then
+            echo "generic secret material found" >&2
+            exit 1
+          fi
+          if git grep -nE '(APP_PASSWORD|SESSION_SECRET)=[A-Za-z0-9+/=_-]{20,}' -- .; then
+            echo "credential-length secret assignment found" >&2
+            exit 1
+          fi

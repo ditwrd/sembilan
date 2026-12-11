@@ -1,0 +1,92 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to release (must already exist)
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: jdx/mise-action@v2
+        with:
+          cache: true
+
+      - name: Verify the tag is on main
+        run: |
+          set -eu
+          tag="${{ inputs.tag || github.ref_name }}"
+          git fetch origin main
+          git merge-base --is-ancestor "$tag" origin/main
+
+      - name: Formal proof
+        run: mise run proof
+
+      - name: Build web assets
+        run: mise run web-build
+
+      - name: Build binaries and publish release
+        run: goreleaser release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch image
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            VERSION=${{ inputs.tag || github.ref_name }}
+            COMMIT=${{ github.sha }}
+          tags: |
+            ghcr.io/ditwrd/sembilan:${{ inputs.tag || github.ref_name }}
+            ghcr.io/ditwrd/sembilan:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/ditwrd/sembilan
+            org.opencontainers.image.version=${{ inputs.tag || github.ref_name }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Attach image digest to the release
+        run: |
+          set -eu
+          tag="${{ inputs.tag || github.ref_name }}"
+          gh release view "$tag" --json body --jq .body > /tmp/body.md
+          printf '\n\nContainer image: `ghcr.io/ditwrd/sembilan:%s`\n\nDigest: `%s`\n\nPlatforms: `linux/amd64`, `linux/arm64`\n' \
+            "$tag" "${{ steps.image.outputs.digest }}" >> /tmp/body.md
+          gh release edit "$tag" --notes-file /tmp/body.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
