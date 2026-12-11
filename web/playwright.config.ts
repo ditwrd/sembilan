@@ -4,6 +4,7 @@ const PORT = Number(process.env.PORT ?? 18088);
 
 export default defineConfig({
   testDir: "./e2e",
+  outputDir: process.env.PW_OUTPUT_DIR ?? "test-results",
   // The screenshot capture writes docs assets; run it through e2e:shots only.
   testIgnore: process.env.E2E_SHOTS === "1" ? [] : ["**/06-screenshots.spec.ts"],
   fullyParallel: false,

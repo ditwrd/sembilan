@@ -127,7 +127,7 @@ jobs:
           retention-days: 1
 
   e2e:
-    name: e2e (${{ matrix.shard }}/4)
+    name: e2e (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [bin]
@@ -137,16 +137,23 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.66.0-noble
     strategy:
       fail-fast: false
+      # Tests share one SQLite file per server, so a group is a set of
+      # spec files that must run in order on that server. Playwright's
+      # --shard would split a file across runners and break that order.
       matrix:
         include:
-          - shard: 1
+          - name: auth
             port: 18088
-          - shard: 2
+            specs: e2e/01-auth.spec.ts
+          - name: app
             port: 18089
-          - shard: 3
+            specs: e2e/02-setup.spec.ts e2e/03-app.spec.ts
+          - name: tools
             port: 18090
-          - shard: 4
+            specs: e2e/04-tools.spec.ts e2e/99-reset.spec.ts
+          - name: demo
             port: 18091
+            specs: e2e/05-shell.spec.ts e2e/10-demo.spec.ts
     env:
       PORT: ${{ matrix.port }}
     steps:
@@ -174,13 +181,13 @@ jobs:
         run: cd web && bun install --frozen-lockfile
 
       - name: End-to-end tests
-        run: cd web && bun --bun run e2e -- --shard=${{ matrix.shard }}/4
+        run: cd web && bun --bun run e2e -- ${{ matrix.specs }}
 
       - name: Upload Playwright artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.name }}
           path: |
             web/playwright-report
             web/test-results
