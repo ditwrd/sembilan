@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 18088;
+const PORT = Number(process.env.PORT ?? 18088);
 
 export default defineConfig({
   testDir: "./e2e",
