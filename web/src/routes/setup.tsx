@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 
 import { DueDateForm } from "@/components/due-date-form";
+import { formatDate } from "@/lib/dates";
 import { sessionQueryOptions, stateQueryOptions, useAppState } from "@/lib/queries";
 
 export const Route = createFileRoute("/setup")({
@@ -25,11 +26,10 @@ function SetupPage() {
   const state = useAppState();
 
   return (
-    <section className="mx-auto flex w-full max-w-[720px] flex-col justify-center px-5 sm:h-full sm:px-10">
-      <div className="grid gap-12 sm:grid-cols-[minmax(0,1fr)_380px] sm:gap-16">
+    <section className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-center px-5 sm:px-10">
+      <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_360px] sm:gap-16">
         <div className="min-w-0">
-          <p className="type-label text-muted-foreground">One question</p>
-          <h1 className="mt-4 type-display text-foreground">When is the baby due?</h1>
+          <h1 className="type-display text-foreground">When is the baby due?</h1>
           <p className="mt-4 type-small max-w-[34ch] text-muted-foreground">
             One date is enough to start the measure. You can change it later in settings.
           </p>
@@ -54,7 +54,7 @@ function SetupPage() {
 
           {state.data === undefined ? null : (
             <p className="mt-6 type-small text-muted-foreground">
-              Today is {state.data.today} in {state.data.timezone}.
+              Today is {formatDate(state.data.today)} in {state.data.timezone}.
             </p>
           )}
         </div>

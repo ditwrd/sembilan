@@ -32,6 +32,7 @@ import {
   type WeeksToMonthsResult,
 } from "@/lib/api";
 import { formatDate } from "@/lib/dates";
+import { formatSize } from "@/lib/measure";
 
 import { ResultRegion, ResultSheet, ResultTable, ToolNote } from "./tool-ui";
 
@@ -142,7 +143,7 @@ export function WeekTool() {
                 value:
                   result.babySize === null
                     ? "—"
-                    : `${result.babySize.label} · ${result.babySize.size}`,
+                    : `${result.babySize.label} · ${formatSize(result.babySize.size)}`,
               },
             ]}
           />
@@ -459,7 +460,7 @@ export function BabySizeTool() {
             title={`Week ${result.week}`}
             rows={[
               { label: "Compared to", value: result.label },
-              { label: "Length", value: result.size },
+              { label: "Length", value: formatSize(result.size) },
               {
                 label: "Your current week",
                 value: result.currentWeek === undefined ? "—" : String(result.currentWeek),

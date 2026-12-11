@@ -149,7 +149,7 @@ export function DueDateTool() {
               { label: "Due date", value: formatDate(result.dueDate) },
               { label: "Last period", value: formatDate(result.lmp) },
               { label: "Medical week", value: String(result.medicalWeek) },
-              { label: "Week display", value: `${result.weekDisplay} weeks ${result.day} days` },
+              { label: "Weeks", value: `${result.weekDisplay} weeks ${result.day} days` },
               { label: "Trimester", value: result.trimester.label },
             ]}
           />
@@ -263,7 +263,7 @@ export function IvfTool() {
               { label: "Equivalent last period", value: formatDate(result.lmp) },
               { label: "First scan", value: formatDate(result.firstScan) },
               { label: "Transfer", value: result.transferType },
-              { label: "Week display", value: `${result.weekDisplay} weeks ${result.day} days` },
+              { label: "Weeks", value: `${result.weekDisplay} weeks ${result.day} days` },
               { label: "Trimester", value: result.trimester.label },
             ]}
           />

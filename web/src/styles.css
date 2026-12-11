@@ -50,6 +50,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* "Sembilan Almanac" light tokens (DESIGN.md) */
   --bg: #f4eee3;
   --surface: #fcf8f0;
@@ -91,6 +92,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #14110d;
   --surface: #1d1914;
   --surface-sunk: #100e0b;
@@ -175,6 +177,16 @@
     outline-offset: 2px;
   }
 
+  /* Native pickers follow the paper theme and stay quiet. */
+  input[type="date"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  input::-webkit-calendar-picker-indicator {
+    opacity: 0.55;
+    cursor: pointer;
+  }
+
   ::selection {
     background: var(--accent);
     color: var(--surface);
@@ -240,6 +252,15 @@
     font-weight: 300;
     line-height: 1;
     letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-value {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 4.5vw, 2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
   }
 

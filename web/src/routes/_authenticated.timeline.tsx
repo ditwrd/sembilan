@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ApiError, downloadCalendar, type TimelineWeek } from "@/lib/api";
 import { formatDate, formatDateRange } from "@/lib/dates";
+import { formatSize } from "@/lib/measure";
 import { stateQueryOptions, useAppState, useTimeline } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -102,9 +103,8 @@ export function TimelineContent({ demo = false }: { demo?: boolean }) {
       <article className="flex flex-col gap-10">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="type-label text-muted-foreground">Forty weeks</p>
-            <h1 className="type-title mt-2 text-foreground">Timeline</h1>
-            <p className="type-small mt-2 text-muted-foreground">
+            <h1 className="type-display text-foreground">Timeline</h1>
+            <p className="type-small mt-3 text-muted-foreground">
               {current === null
                 ? "No current week. The date is outside the forty-week window."
                 : `Now: week ${current.weekDisplay}, medical week ${current.medicalWeek}.`}
@@ -113,10 +113,10 @@ export function TimelineContent({ demo = false }: { demo?: boolean }) {
           {demo ? null : (
             <Button
               type="button"
-              variant="outline"
+              variant="link"
               disabled={downloading}
               onClick={() => void download()}
-              className="type-label h-11 shrink-0 rounded-sm border-line bg-surface px-4 text-muted-foreground hover:border-foreground hover:text-foreground"
+              className="mt-3 h-11 shrink-0 justify-start rounded-none p-0 text-sm font-normal text-muted-foreground underline decoration-line underline-offset-4 hover:text-foreground hover:decoration-signal disabled:opacity-60"
             >
               {downloading ? "Preparing…" : "Download .ics"}
             </Button>
@@ -142,7 +142,7 @@ export function TimelineContent({ demo = false }: { demo?: boolean }) {
                   {trimesterLabel(group.trimester)}
                 </h2>
                 <span className="type-small text-muted-foreground tabular-nums">
-                  T{group.trimester} · {group.weeks.length} weeks
+                  {group.weeks.length} weeks
                 </span>
               </div>
               <ol className="flex flex-col">
@@ -154,25 +154,14 @@ export function TimelineContent({ demo = false }: { demo?: boolean }) {
                       key={week.medicalWeek}
                       aria-current={currentWeek ? "step" : undefined}
                       className={cn(
-                        "relative grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-4 border-t border-line py-3 pl-3",
-                        currentWeek
-                          ? "border-l-2 border-l-[color:var(--accent)] bg-surface"
-                          : "border-l-2 border-l-transparent",
+                        "grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-4 border-t border-line py-3",
+                        currentWeek ? "bg-surface" : "",
                       )}
                     >
-                      {currentWeek ? null : (
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "absolute inset-y-0 left-0 w-[3px]",
-                            bandClass(week.trimester),
-                          )}
-                        />
-                      )}
                       <span
                         className={cn(
-                          "type-numeral",
-                          currentWeek ? "font-medium text-foreground" : "text-muted-foreground",
+                          "type-value",
+                          currentWeek ? "text-foreground" : "text-muted-foreground",
                         )}
                       >
                         {week.medicalWeek}
@@ -194,7 +183,7 @@ export function TimelineContent({ demo = false }: { demo?: boolean }) {
                         >
                           {week.babySize === null
                             ? "Comparison starts at week 4"
-                            : `${week.babySize.label} · ${week.babySize.size}`}
+                            : `${week.babySize.label} · ${formatSize(week.babySize.size)}`}
                         </p>
                         {week.milestones.map((milestone) => (
                           <p key={milestone.id} className="type-label mt-2 text-signal">
@@ -202,14 +191,7 @@ export function TimelineContent({ demo = false }: { demo?: boolean }) {
                           </p>
                         ))}
                       </div>
-                      <span
-                        className={cn(
-                          "type-small tabular-nums",
-                          currentWeek ? "font-medium text-foreground" : "text-muted-foreground",
-                        )}
-                      >
-                        {currentWeek ? "Now" : `T${week.trimester}`}
-                      </span>
+                      <span className="type-label text-signal">{currentWeek ? "Now" : ""}</span>
                     </li>
                   );
                 })}

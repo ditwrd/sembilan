@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { ToolView } from "@/components/tools";
 import { Disclaimer } from "@/components/tools/tool-ui";
@@ -23,10 +23,13 @@ function ToolPage() {
   return (
     <article className="mx-auto flex w-full max-w-[720px] flex-col px-5 sm:px-10">
       <header>
-        <p className="type-label text-muted-foreground">
-          Tool {String(tool.number).padStart(2, "0")}
-        </p>
-        <h1 className="type-display mt-3 text-foreground">{tool.title}</h1>
+        <Link
+          to="/tools"
+          className="type-small inline-flex min-h-11 items-center text-muted-foreground underline decoration-line underline-offset-4 hover:text-foreground hover:decoration-signal"
+        >
+          All tools
+        </Link>
+        <h1 className="type-display mt-1 text-foreground">{tool.title}</h1>
         <p className="type-subtitle mt-4 max-w-[60ch] text-muted-foreground">{tool.purpose}</p>
       </header>
 

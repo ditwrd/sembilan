@@ -47,8 +47,8 @@ function LoginPage() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-[720px] flex-col px-5 sm:h-full sm:justify-center sm:px-10">
-      <div className="grid gap-12 sm:grid-cols-[minmax(0,1fr)_380px] sm:gap-16">
+    <section className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-center px-5 sm:px-10">
+      <div className="grid gap-8 sm:grid-cols-[minmax(0,1fr)_360px] sm:gap-16">
         <div className="min-w-0">
           <h1 className="type-display text-foreground">Sembilan</h1>
           <p className="mt-4 type-small max-w-[34ch] text-muted-foreground">
@@ -94,7 +94,7 @@ function LoginPage() {
           <Button
             type="submit"
             variant="ghost"
-            disabled={pending || password.length === 0}
+            disabled={pending}
             className="h-11 w-full rounded-sm bg-[var(--foreground)] text-[var(--background)] hover:bg-[var(--accent)] hover:text-[var(--surface)] disabled:bg-[var(--surface-sunk)] disabled:text-[var(--muted)] disabled:opacity-100"
           >
             {pending ? "Opening…" : "Open Sembilan"}

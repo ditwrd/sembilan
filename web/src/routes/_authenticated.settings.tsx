@@ -108,19 +108,13 @@ function SettingsPage() {
     <div className="mx-auto w-full max-w-[720px] px-5 sm:px-10">
       <article className="flex flex-col gap-10">
         <header>
-          <p className="type-label text-muted-foreground">Controls</p>
-          <h1 className="type-title mt-2 text-foreground">Settings</h1>
+          <h1 className="type-display text-foreground">Settings</h1>
         </header>
 
         <section aria-labelledby="due-date-heading" className="border-t border-line pt-6">
-          <div className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="type-small text-muted-foreground tabular-nums">
-              01
-            </span>
-            <h2 id="due-date-heading" className="type-label text-muted-foreground">
-              Due date
-            </h2>
-          </div>
+          <h2 id="due-date-heading" className="type-label text-muted-foreground">
+            Due date
+          </h2>
           {settings === null ? (
             <p className="type-small mt-3 text-muted-foreground">
               No due date is set.{" "}
@@ -135,58 +129,47 @@ function SettingsPage() {
                 Current due date: {formatDate(settings.dueDate)}.
               </p>
               <div className="mt-6">
-                <DueDateForm initialDueDate={settings.dueDate} submitLabel="Update due date" />
+                <DueDateForm
+                  initialDueDate={settings.dueDate}
+                  submitLabel="Update due date"
+                  dateLabel="New due date"
+                />
               </div>
             </>
           )}
         </section>
 
         <section aria-labelledby="calendar-heading" className="border-t border-line pt-6">
-          <div className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="type-small text-muted-foreground tabular-nums">
-              02
-            </span>
-            <h2 id="calendar-heading" className="type-label text-muted-foreground">
-              Calendar
-            </h2>
-          </div>
+          <h2 id="calendar-heading" className="type-label text-muted-foreground">
+            Calendar
+          </h2>
           <p className="type-small mt-3 text-muted-foreground">
             Forty weekly events plus the due date, as an .ics file.
           </p>
           <Button
             type="button"
-            variant="outline"
+            variant="link"
             disabled={downloading || settings === null}
             onClick={() => void download()}
-            className="type-label mt-4 h-11 rounded-sm border-line bg-surface px-4 text-muted-foreground hover:border-foreground hover:text-foreground"
+            className="mt-3 h-11 justify-start rounded-none p-0 text-sm font-normal text-muted-foreground underline decoration-line underline-offset-4 hover:text-foreground hover:decoration-signal disabled:opacity-60"
           >
             {downloading ? "Preparing…" : "Download .ics"}
           </Button>
         </section>
 
         <section aria-labelledby="clock-heading" className="border-t border-line pt-6">
-          <div className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="type-small text-muted-foreground tabular-nums">
-              03
-            </span>
-            <h2 id="clock-heading" className="type-label text-muted-foreground">
-              Clock
-            </h2>
-          </div>
+          <h2 id="clock-heading" className="type-label text-muted-foreground">
+            Clock
+          </h2>
           <p className="type-small mt-3 text-muted-foreground tabular-nums">
-            Civil today: {state.data.today}. Timezone: {state.data.timezone}.
+            Civil today: {formatDate(state.data.today)}. Timezone: {state.data.timezone}.
           </p>
         </section>
 
         <section aria-labelledby="theme-heading" className="border-t border-line pt-6">
-          <div className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="type-small text-muted-foreground tabular-nums">
-              04
-            </span>
-            <h2 id="theme-heading" className="type-label text-muted-foreground">
-              Theme
-            </h2>
-          </div>
+          <h2 id="theme-heading" className="type-label text-muted-foreground">
+            Theme
+          </h2>
           <RadioGroup
             value={theme}
             onValueChange={(value) => {
@@ -208,34 +191,24 @@ function SettingsPage() {
         </section>
 
         <section aria-labelledby="session-heading" className="border-t border-line pt-6">
-          <div className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="type-small text-muted-foreground tabular-nums">
-              05
-            </span>
-            <h2 id="session-heading" className="type-label text-muted-foreground">
-              Session
-            </h2>
-          </div>
+          <h2 id="session-heading" className="type-label text-muted-foreground">
+            Session
+          </h2>
           <Button
             type="button"
-            variant="outline"
+            variant="link"
             disabled={signingOut}
             onClick={() => void signOut()}
-            className="type-label mt-4 h-11 rounded-sm border-line bg-surface px-4 text-muted-foreground hover:border-foreground hover:text-foreground"
+            className="mt-3 h-11 justify-start rounded-none p-0 text-sm font-normal text-muted-foreground underline decoration-line underline-offset-4 hover:text-foreground hover:decoration-signal disabled:opacity-60"
           >
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         </section>
 
         <section aria-labelledby="reset-heading" className="border-t border-line pt-6">
-          <div className="flex items-baseline gap-3">
-            <span aria-hidden="true" className="type-small text-muted-foreground tabular-nums">
-              06
-            </span>
-            <h2 id="reset-heading" className="type-label text-muted-foreground">
-              Start over
-            </h2>
-          </div>
+          <h2 id="reset-heading" className="type-label text-muted-foreground">
+            Start over
+          </h2>
           <p className="type-small mt-3 text-muted-foreground">
             Resetting removes the due date from this app. It cannot be undone.
           </p>

@@ -16,8 +16,7 @@ export function ToolsIndexContent() {
   return (
     <article className="mx-auto flex w-full max-w-[720px] flex-col px-5 sm:px-10">
       <header className="border-t border-line pt-8">
-        <p className="type-label text-muted-foreground">Twelve tools</p>
-        <h1 className="type-display mt-3 text-foreground">Tools</h1>
+        <h1 className="type-display text-foreground">Tools</h1>
         <p className="type-subtitle mt-4 max-w-[60ch] text-muted-foreground">
           Twelve calculators for dating, growth, and health. Each one is a form and a result sheet,
           with the rule written above the numbers.
@@ -38,22 +37,12 @@ export function ToolsIndexContent() {
                 <Link
                   to="/tools/$slug"
                   params={{ slug: tool.slug }}
-                  className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 border-t border-line py-4"
+                  className="group flex min-w-0 flex-col gap-1 border-t border-line py-4"
                 >
-                  <span className="type-small tabular-nums text-muted-foreground">
-                    {String(tool.number).padStart(2, "0")}
+                  <span className="type-title block text-xl text-foreground decoration-1 underline-offset-4 group-hover:underline group-focus-visible:underline">
+                    {tool.title}
                   </span>
-                  <span className="min-w-0">
-                    <span className="type-title block text-xl text-foreground group-hover:underline group-focus-visible:underline decoration-1 underline-offset-4">
-                      {tool.title}
-                    </span>
-                    <span className="type-small mt-1 block text-muted-foreground">
-                      {tool.purpose}
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="text-muted-foreground">
-                    →
-                  </span>
+                  <span className="type-small block text-muted-foreground">{tool.purpose}</span>
                 </Link>
               </li>
             ))}

@@ -23,10 +23,12 @@ export function ResultSheet({ title, rows }: { title: string; rows: ResultRow[] 
         {rows.map((row) => (
           <div
             key={row.label}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-4 border-t border-line py-3"
+            className="grid grid-cols-1 gap-1 border-t border-line py-3 sm:grid-cols-[minmax(0,auto)_minmax(0,1fr)] sm:items-baseline sm:gap-4"
           >
-            <dt className="type-label text-muted-foreground">{row.label}</dt>
-            <dd className="type-numeral text-right text-foreground tabular-nums">{row.value}</dd>
+            <dt className="type-label max-w-[14rem] text-muted-foreground">{row.label}</dt>
+            <dd className="type-value min-w-0 text-left text-foreground tabular-nums sm:text-right">
+              {row.value}
+            </dd>
           </div>
         ))}
       </dl>

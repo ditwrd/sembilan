@@ -28,6 +28,7 @@ type DueDateFormValues = {
 type DueDateFormProps = {
   initialDueDate?: string;
   submitLabel: string;
+  dateLabel?: string;
   onSaved?: (state: AppState) => void;
 };
 
@@ -49,7 +50,12 @@ function settingsInput(value: DueDateFormValues): SettingsInput {
   return { mode: "weeks", weeks: value.weeks, days: value.days };
 }
 
-export function DueDateForm({ initialDueDate, submitLabel, onSaved }: DueDateFormProps) {
+export function DueDateForm({
+  initialDueDate,
+  submitLabel,
+  dateLabel = "Due date",
+  onSaved,
+}: DueDateFormProps) {
   const saveSettings = useSaveSettings();
   const savedState = useRef<AppState | null>(null);
   const [formMessage, setFormMessage] = useState<string | null>(null);
@@ -123,7 +129,7 @@ export function DueDateForm({ initialDueDate, submitLabel, onSaved }: DueDateFor
                 {(field) => (
                   <DateField
                     field={field}
-                    label="Due date"
+                    label={dateLabel}
                     description="Use the date your clinician gave you."
                   />
                 )}

@@ -74,14 +74,14 @@ export function SiteHeader({ minimal }: { minimal: boolean }) {
         Sembilan
       </Link>
       <nav aria-label="Main">
-        <ul className="flex flex-wrap items-center gap-x-1">
+        <ul className="-ml-1.5 flex flex-wrap items-center gap-x-0.5 sm:-ml-3 sm:gap-x-1">
           {items.map((item) => (
             <li key={item.to}>
               <Link
                 to={item.to}
                 activeOptions={{ exact: item.to === "/" || item.to === "/demo" }}
                 activeProps={{ "aria-current": "page" }}
-                className="type-label inline-flex min-h-11 items-center px-3 text-muted-foreground transition-colors hover:text-foreground hover:underline hover:underline-offset-4 focus-visible:underline focus-visible:underline-offset-4 aria-[current=page]:text-foreground"
+                className="type-label inline-flex min-h-11 items-center px-1.5 sm:px-3 text-muted-foreground transition-colors hover:text-foreground hover:underline hover:underline-offset-4 focus-visible:underline focus-visible:underline-offset-4 aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-current aria-[current=page]:underline-offset-[6px]"
               >
                 {item.label}
               </Link>
