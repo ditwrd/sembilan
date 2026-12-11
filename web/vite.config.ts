@@ -70,12 +70,11 @@ export default defineConfig({
     plugins: ["react", "typescript", "oxc"],
     rules: {
       "react/rules-of-hooks": "error",
-      "react/only-export-components": [
-        "warn",
-        {
-          allowConstantExport: true,
-        },
-      ],
+      // Route modules must export `Route` beside their component, and the
+      // design-system files export variant helpers beside components. Fast
+      // Refresh still works: this rule is a heuristic and cannot see the
+      // TanStack Router contract.
+      "react/only-export-components": "off",
       "vite-plus/prefer-vite-plus-imports": "error",
       "oxc/no-accumulating-spread": "error",
       "anti-slop/no-array-filter-map": "error",
