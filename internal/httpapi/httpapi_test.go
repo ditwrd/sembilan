@@ -7,12 +7,14 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
 
 	"github.com/ditwrd/sembilan/internal/config"
+	"github.com/ditwrd/sembilan/internal/domain"
 	"github.com/ditwrd/sembilan/internal/store"
 )
 
@@ -537,5 +539,185 @@ func TestStrictJSONDecoding(t *testing.T) {
 	body = decodeBody[errorPayload](t, recorder)
 	if body.Error.Fields["dueDate"] == "" {
 		t.Errorf("fields = %+v, want a dueDate message", body.Error.Fields)
+	}
+}
+
+func TestDemoState(t *testing.T) {
+	env := newTestEnv(t)
+	cookie := env.login(t)
+
+	today, err := domain.ParseDate("2026-06-01")
+	if err != nil {
+		t.Fatalf("parse today: %v", err)
+	}
+
+	// The demo needs no stored settings.
+	recorder := env.do(t, withCookie(httptest.NewRequest(http.MethodGet, "/api/state?demo=1", nil), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200; body: %s", recorder.Code, recorder.Body.String())
+	}
+	state := decodeBody[demoStateResponse](t, recorder)
+	if state.Settings.DueDate == "" {
+		t.Fatal("settings.dueDate is empty in demo state")
+	}
+	if state.Settings.Mode != "due_date" {
+		t.Errorf("settings.mode = %q, want due_date", state.Settings.Mode)
+	}
+	if state.Settings.UpdatedAt.IsZero() {
+		t.Error("settings.updatedAt is zero")
+	}
+	if state.Today != "2026-06-01" {
+		t.Errorf("today = %q, want 2026-06-01", state.Today)
+	}
+	if state.Timezone != "UTC" {
+		t.Errorf("timezone = %q, want UTC", state.Timezone)
+	}
+
+	// The demo due date is today + 168 days.
+	dueDate, err := domain.ParseDate(state.Settings.DueDate)
+	if err != nil {
+		t.Fatalf("parse demo dueDate %q: %v", state.Settings.DueDate, err)
+	}
+	if want := today.AddDays(168); dueDate.String() != want.String() {
+		t.Errorf("demo dueDate = %s, want %s", dueDate, want)
+	}
+
+	if state.Progress == nil {
+		t.Fatal("progress is null in demo state")
+	}
+	if state.Progress.DueDate.String() != dueDate.String() {
+		t.Errorf("progress.dueDate = %s, want %s", state.Progress.DueDate, dueDate)
+	}
+
+	// Derive the expected elapsed days from the returned due date instead of
+	// repeating the week formula; +168 days lands on week 16 day 0.
+	elapsed := today.DaysBetween(dueDate.AddDays(-280))
+	if state.Progress.DaysElapsed != elapsed {
+		t.Errorf("daysElapsed = %d, want %d", state.Progress.DaysElapsed, elapsed)
+	}
+	if state.Progress.WeekDisplay != elapsed/7 {
+		t.Errorf("weekDisplay = %d, want %d", state.Progress.WeekDisplay, elapsed/7)
+	}
+	if state.Progress.Day != elapsed%7 {
+		t.Errorf("day = %d, want %d", state.Progress.Day, elapsed%7)
+	}
+	if state.Progress.WeekDisplay != 16 || state.Progress.Day != 0 || state.Progress.MedicalWeek != 17 {
+		t.Errorf("week/day/medical = %d/%d/%d, want 16/0/17",
+			state.Progress.WeekDisplay, state.Progress.Day, state.Progress.MedicalWeek)
+	}
+	if state.Progress.Trimester.Index != 2 || state.Progress.Trimester.ShortLabel != "T2" {
+		t.Errorf("trimester = %+v, want index 2 (T2)", state.Progress.Trimester)
+	}
+
+	// The demo is still behind auth.
+	recorder = env.do(t, httptest.NewRequest(http.MethodGet, "/api/state?demo=1", nil))
+	if recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated demo status = %d, want 401", recorder.Code)
+	}
+}
+
+func TestDemoTimeline(t *testing.T) {
+	env := newTestEnv(t)
+	cookie := env.login(t)
+
+	today, err := domain.ParseDate("2026-06-01")
+	if err != nil {
+		t.Fatalf("parse today: %v", err)
+	}
+
+	// Demo returns the normal timeline payload even with no stored settings.
+	recorder := env.do(t, withCookie(httptest.NewRequest(http.MethodGet, "/api/timeline?demo=1", nil), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("demo timeline status = %d, want 200; body: %s", recorder.Code, recorder.Body.String())
+	}
+	demo := decodeBody[domain.Timeline](t, recorder)
+	want := domain.BuildTimeline(today.AddDays(168), today)
+	if !reflect.DeepEqual(demo, want) {
+		t.Errorf("demo timeline differs from BuildTimeline(today+168)\n got: %+v\nwant: %+v", demo, want)
+	}
+	if len(demo.Weeks) != 40 {
+		t.Errorf("demo weeks = %d, want 40", len(demo.Weeks))
+	}
+	if len(demo.Milestones) != len(want.Milestones) || len(demo.Milestones) == 0 {
+		t.Errorf("demo milestones = %d, want %d", len(demo.Milestones), len(want.Milestones))
+	}
+	if demo.Current == nil {
+		t.Fatal("demo current is null")
+	}
+
+	// The real timeline has the same shape (40 weeks, same milestones) and is
+	// unaffected by the demo parameter.
+	recorder = env.do(t, withCookie(jsonRequest(http.MethodPut, "/api/settings", `{"mode":"due_date","dueDate":"2026-10-08"}`), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("put status = %d; body: %s", recorder.Code, recorder.Body.String())
+	}
+	recorder = env.do(t, withCookie(httptest.NewRequest(http.MethodGet, "/api/timeline", nil), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("real timeline status = %d", recorder.Code)
+	}
+	real := decodeBody[domain.Timeline](t, recorder)
+	if len(real.Weeks) != 40 || len(real.Milestones) != len(demo.Milestones) {
+		t.Errorf("real timeline shape = %d weeks/%d milestones, demo = %d/%d",
+			len(real.Weeks), len(real.Milestones), len(demo.Weeks), len(demo.Milestones))
+	}
+	if real.Weeks[0].Start.String() != "2026-01-01" {
+		t.Errorf("real first week start = %s, want 2026-01-01", real.Weeks[0].Start)
+	}
+}
+
+func TestDemoDoesNotAlterSettings(t *testing.T) {
+	env := newTestEnv(t)
+	cookie := env.login(t)
+
+	recorder := env.do(t, withCookie(jsonRequest(http.MethodPut, "/api/settings", `{"mode":"due_date","dueDate":"2026-10-08"}`), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("put status = %d; body: %s", recorder.Code, recorder.Body.String())
+	}
+
+	recorder = env.do(t, withCookie(httptest.NewRequest(http.MethodGet, "/api/state?demo=1", nil), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("demo state status = %d", recorder.Code)
+	}
+	demoState := decodeBody[demoStateResponse](t, recorder)
+	if demoState.Settings.DueDate != "2026-11-16" {
+		t.Fatalf("demo settings = %+v, want dueDate 2026-11-16", demoState.Settings)
+	}
+	if demoState.Settings.DueDate == "2026-10-08" {
+		t.Error("demo state returned the stored due date")
+	}
+
+	recorder = env.do(t, withCookie(httptest.NewRequest(http.MethodGet, "/api/timeline?demo=1", nil), cookie))
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("demo timeline status = %d", recorder.Code)
+	}
+
+	// Values other than "1" keep the normal behaviour.
+	for _, path := range []string{"/api/state", "/api/state?demo=0", "/api/state?demo=yes"} {
+		recorder = env.do(t, withCookie(httptest.NewRequest(http.MethodGet, path, nil), cookie))
+		if recorder.Code != http.StatusOK {
+			t.Fatalf("%s status = %d", path, recorder.Code)
+		}
+		state := decodeBody[stateResponse](t, recorder)
+		if state.Settings == nil || state.Settings.DueDate != "2026-10-08" {
+			t.Errorf("%s settings = %+v, want stored 2026-10-08", path, state.Settings)
+		}
+	}
+
+	// The stored row is intact, and the normal payload still reports it.
+	stored, err := env.store.Get(context.Background())
+	if err != nil {
+		t.Fatalf("read store: %v", err)
+	}
+	if stored == nil || stored.DueDate != "2026-10-08" {
+		t.Fatalf("stored settings = %+v, want dueDate 2026-10-08", stored)
+	}
+
+	recorder = env.do(t, withCookie(httptest.NewRequest(http.MethodGet, "/api/state", nil), cookie))
+	state := decodeBody[stateResponse](t, recorder)
+	if state.Settings == nil || state.Settings.DueDate != "2026-10-08" {
+		t.Fatalf("real state settings = %+v, want 2026-10-08", state.Settings)
+	}
+	if state.Progress == nil || state.Progress.WeekDisplay != 21 {
+		t.Errorf("real progress = %+v, want weekDisplay 21", state.Progress)
 	}
 }

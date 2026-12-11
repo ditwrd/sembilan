@@ -3,18 +3,70 @@ package httpapi
 import (
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/labstack/echo/v5"
 
 	"github.com/ditwrd/sembilan/internal/domain"
 )
 
+// demoDaysAhead is how far from today the read-only demo due date sits.
+const demoDaysAhead = 168
+
+// demoRequested reports whether the request asked for the read-only demo
+// payload. Only the exact value "1" enables it; every other value behaves
+// exactly like a normal request.
+func demoRequested(c *echo.Context) bool {
+	return c.QueryParam("demo") == "1"
+}
+
+// demoDueDate returns the sample due date for the read-only demo.
+func demoDueDate(today domain.Date) domain.Date {
+	return today.AddDays(demoDaysAhead)
+}
+
 func (s *Server) getState(c *echo.Context) error {
+	if demoRequested(c) {
+		return c.JSON(http.StatusOK, s.demoState())
+	}
 	state, err := s.loadState(c.Request().Context())
 	if err != nil {
 		return s.internalError(c, err)
 	}
 	return c.JSON(http.StatusOK, state)
+}
+
+// demoState builds the demo state reply without touching the store. It has the
+// real state shape; the settings object additionally names the demo mode.
+func (s *Server) demoState() demoStateResponse {
+	today := s.today()
+	dueDate := demoDueDate(today)
+	progress := domain.ComputeProgress(dueDate, today)
+	return demoStateResponse{
+		Settings: demoSettingsResponse{
+			DueDate:   dueDate.String(),
+			UpdatedAt: s.now().UTC(),
+			Mode:      "due_date",
+		},
+		Today:    today.String(),
+		Timezone: s.cfg.Timezone.String(),
+		Progress: &progress,
+	}
+}
+
+// demoSettingsResponse mirrors the real settings shape and names the demo mode.
+type demoSettingsResponse struct {
+	DueDate   string    `json:"dueDate"`
+	UpdatedAt time.Time `json:"updatedAt"`
+	Mode      string    `json:"mode"`
+}
+
+// demoStateResponse mirrors stateResponse for the read-only demo.
+type demoStateResponse struct {
+	Settings demoSettingsResponse `json:"settings"`
+	Today    string               `json:"today"`
+	Timezone string               `json:"timezone"`
+	Progress *domain.Progress     `json:"progress"`
 }
 
 func (s *Server) getSettings(c *echo.Context) error {
@@ -113,6 +165,10 @@ func (s *Server) deleteSettings(c *echo.Context) error {
 }
 
 func (s *Server) getTimeline(c *echo.Context) error {
+	if demoRequested(c) {
+		today := s.today()
+		return c.JSON(http.StatusOK, domain.BuildTimeline(demoDueDate(today), today))
+	}
 	settings, err := s.store.Get(c.Request().Context())
 	if err != nil {
 		return s.internalError(c, err)
