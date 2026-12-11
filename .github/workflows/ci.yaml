@@ -156,6 +156,11 @@ jobs:
         with:
           bun-version: 1.4.0
 
+      # The Playwright image has Chromium but not unzip, which
+      # actions/download-artifact needs.
+      - name: Install unzip
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
+
       - name: Download the server binary
         uses: actions/download-artifact@v4
         with:
