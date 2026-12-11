@@ -176,7 +176,7 @@ func TestLoginRateLimit(t *testing.T) {
 		}
 	}
 
-	recorder := env.do(t, jsonRequest(http.MethodPost, "/api/login", `{"password":"`+testPassword+`"}`))
+	recorder := env.do(t, jsonRequest(http.MethodPost, "/api/login", `{"password":"wrong"}`))
 	if recorder.Code != http.StatusTooManyRequests {
 		t.Fatalf("status = %d, want 429", recorder.Code)
 	}
@@ -186,6 +186,12 @@ func TestLoginRateLimit(t *testing.T) {
 	body := decodeBody[errorPayload](t, recorder)
 	if body.Error.Code != "rate_limited" {
 		t.Errorf("code = %q, want rate_limited", body.Error.Code)
+	}
+
+	// The right password still works while guesses are throttled.
+	recorder = env.do(t, jsonRequest(http.MethodPost, "/api/login", `{"password":"`+testPassword+`"}`))
+	if recorder.Code != http.StatusNoContent {
+		t.Fatalf("correct password status = %d, want 204", recorder.Code)
 	}
 }
 

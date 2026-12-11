@@ -93,12 +93,14 @@ func (s *Server) login(c *echo.Context) error {
 	}
 
 	ip := s.clientIP(c.Request())
-	if retryAfter, ok := s.limiter.allow(ip, s.now()); !ok {
-		c.Response().Header().Set("Retry-After", retryAfterHeader(retryAfter))
-		return s.writeError(c, http.StatusTooManyRequests, "rate_limited", "Too many attempts. Try again later.", nil)
-	}
 
+	// The correct password always works. The limiter only stops further
+	// guesses, so a locked-out couple is never locked out of their own data.
 	if !passwordMatches(s.cfg.Password, request.Password) {
+		if retryAfter, ok := s.limiter.allow(ip, s.now()); !ok {
+			c.Response().Header().Set("Retry-After", retryAfterHeader(retryAfter))
+			return s.writeError(c, http.StatusTooManyRequests, "rate_limited", "Too many attempts. Try again later.", nil)
+		}
 		s.limiter.fail(ip, s.now())
 		return s.writeError(c, http.StatusUnauthorized, "invalid_credentials", "Incorrect password.", nil)
 	}
