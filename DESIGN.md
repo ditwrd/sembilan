@@ -78,6 +78,13 @@ typography:
     lineHeight: 1
     letterSpacing: -0.02em
     fontFeature: "tnum"
+  value:
+    fontFamily: Newsreader Variable
+    fontSize: 24px
+    fontWeight: 300
+    lineHeight: 1.15
+    letterSpacing: -0.015em
+    fontFeature: "tnum"
 spacing:
   base: 4px
   xs: 8px
@@ -257,6 +264,7 @@ Type scale:
 - **Small:** `small`, 14px Public Sans 400 for helper text and metadata.
 - **Label:** `label`, 11px Public Sans 550 uppercase with 0.16em tracking.
 - **Numeral:** `numeral`, 44px Newsreader 300 tabular for statistic blocks.
+- **Value:** `value`, 24px Newsreader 300 tabular for ruled fact and result values.
 
 ## Layout
 
@@ -272,7 +280,7 @@ with full-bleed rules that run past the column edge to signal a printed page.
   the measure, the day and trimester on its right, then the ruler at full width,
   then a ruled row of facts.
 - Timelines read vertically, like a margin ruler: one row per week, the current
-  row marked by the pomegranate rule and ink weight.
+  row marked by a surface tone shift, ink weight, and a pomegranate "Now" label.
 - Every view has exactly one primary action. Secondary actions are text links
   with an underline that appears on hover and focus.
 
@@ -334,7 +342,9 @@ Nothing loops, nothing pulses, and nothing animates purely for decoration.
   sized 13/14/13 of forty weeks, 4px tick marks every week, and a 3px pomegranate
   current marker with a dot. The track is the only chart in the product.
 - **Fact row:** Ruled rows, label on the left in `label`, value on the right in
-  tabular Newsreader. No boxes.
+tabular Newsreader. No boxes.
+- **Result row:** Ruled rows. The label sits above the value on phones; from
+640px it sits on the left with the value right-aligned.
 
 Component tokens above are normative for colour, radius, and padding; the
 structural details live in `web/src/components`.
@@ -349,5 +359,9 @@ structural details live in `web/src/components`.
 - Don't introduce a second accent colour, a gradient, or a shadow.
 - Don't round cards; a card is not part of this system.
 - Don't put uppercase outside the section label style.
+- Don't put an uppercase label above a page title; labels belong to sections,
+  fields, and navigation.
+- Don't mark state with a bar down one side of a row; use a tone shift, ink
+  weight, or a label.
 - Don't animate anything that repeats.
 - Don't write clinic language, marketing language, or exclamation marks.
