@@ -53,5 +53,9 @@ run = "cd web && bun install --frozen-lockfile && bun --bun run lint && bun --bu
 depends = ["web-build"]
 run = "go build -trimpath -o bin/sembilan ./cmd/sembilan && cd web && bun --bun run e2e"
 
+[tasks.design]
+description = "Validate DESIGN.md against the google-labs-code format"
+run = "cd web && bun install --frozen-lockfile && bun --bun run design:lint"
+
 [tasks.ci]
-depends = ["proof", "lint", "test", "vuln", "web-check", "e2e"]
+depends = ["proof", "lint", "test", "vuln", "design", "web-check", "e2e"]

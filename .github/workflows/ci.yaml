@@ -222,6 +222,9 @@ jobs:
       - name: Go module verification
         run: go mod verify
 
+      - name: Design system lint
+        run: cd web && bun install --frozen-lockfile && bun --bun run design:lint
+
       - name: Repository hygiene scan
         run: |
           set -eu

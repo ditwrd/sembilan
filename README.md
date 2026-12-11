@@ -18,6 +18,22 @@ it and copies none of its text, assets, or identity.
 
 One due date is stored in SQLite. Nothing else is persisted.
 
+The visual system is documented in [`DESIGN.md`](DESIGN.md): the Sembilan
+Almanac direction, its tokens, and how to lint them.
+
+## Demo mode
+
+After login, the setup page links **Preview with sample data**. The demo renders
+the same screens against a synthetic due date of today plus 168 days:
+
+- `/demo` - Today, served by `GET /api/state?demo=1`.
+- `/demo/timeline` - Timeline, served by `GET /api/timeline?demo=1`.
+- `/demo/tools` - the tools index; each tool opens its normal `/tools/$slug`
+  page, since the calculators keep no state.
+
+Nothing in demo mode is written to SQLite, and Settings is hidden while you are
+in it. Both demo endpoints still require a logged-in session.
+
 ## Screenshots
 
 | Phone, light | Desktop, light |
@@ -129,7 +145,8 @@ internal/web        embedded SPA assets
 web                 Vite+ React SPA
 LAWS.bend           formal model and laws
 PROOF.bend          total proofs
-docs/design.md      design direction and tokens
+DESIGN.md           design system (google-labs-code DESIGN.md format)
+docs/design.md      pointer to DESIGN.md
 ```
 
 ## License

@@ -12,6 +12,7 @@
     "fmt": "vp fmt",
     "preview": "vp preview",
     "brand": "bun --bun run scripts/brand.ts",
+    "design:lint": "bunx @google/design.md lint ../DESIGN.md",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@ark/aot": "3.0.6",
+    "@google/design.md": "^0.5.0",
     "@oxlint/plugins": "1.97.0",
     "@playwright/test": "1.66.0",
     "@tanstack/router-plugin": "1.170.1",
