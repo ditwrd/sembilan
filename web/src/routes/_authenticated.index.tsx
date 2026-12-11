@@ -82,40 +82,42 @@ export function TodayContent({ demo = false }: { demo?: boolean }) {
 
       <MeasureStrip currentWeek={progress.medicalWeek} />
 
-      <section aria-labelledby="milestone-heading" className="border-t border-line py-6">
-        <h2 id="milestone-heading" className="type-label text-muted-foreground">
-          Next milestone
-        </h2>
-        {progress.nextMilestone === null ? (
-          <p className="type-small mt-3 text-muted-foreground">All milestones are in the past.</p>
-        ) : (
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-            <p className="type-title text-foreground">{progress.nextMilestone.label}</p>
-            <p className="type-small text-muted-foreground tabular-nums">
-              {progress.nextMilestone.daysFromAsOf === 0
-                ? "Today"
-                : `${progress.nextMilestone.daysFromAsOf} days`}{" "}
-              · {formatDate(progress.nextMilestone.date)}
-            </p>
-          </div>
-        )}
-      </section>
+      <div className="grid gap-6 sm:grid-cols-2 sm:gap-10">
+        <section aria-labelledby="milestone-heading" className="border-t border-line pt-5">
+          <h2 id="milestone-heading" className="type-label text-muted-foreground">
+            Next milestone
+          </h2>
+          {progress.nextMilestone === null ? (
+            <p className="type-small mt-3 text-muted-foreground">All milestones are in the past.</p>
+          ) : (
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+              <p className="type-title text-foreground">{progress.nextMilestone.label}</p>
+              <p className="type-small text-muted-foreground tabular-nums">
+                {progress.nextMilestone.daysFromAsOf === 0
+                  ? "Today"
+                  : `${progress.nextMilestone.daysFromAsOf} days`}{" "}
+                · {formatDate(progress.nextMilestone.date)}
+              </p>
+            </div>
+          )}
+        </section>
 
-      <section aria-labelledby="size-heading" className="border-t border-line py-6">
-        <h2 id="size-heading" className="type-label text-muted-foreground">
-          Baby size
-        </h2>
-        {progress.babySize === null ? (
-          <p className="type-small mt-3 text-muted-foreground">Comparisons start at week 4.</p>
-        ) : (
-          <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-            <p className="type-title text-foreground">{progress.babySize.label}</p>
-            <p className="type-small text-muted-foreground tabular-nums">
-              {progress.babySize.size}
-            </p>
-          </div>
-        )}
-      </section>
+        <section aria-labelledby="size-heading" className="border-t border-line pt-5">
+          <h2 id="size-heading" className="type-label text-muted-foreground">
+            Baby size
+          </h2>
+          {progress.babySize === null ? (
+            <p className="type-small mt-3 text-muted-foreground">Comparisons start at week 4.</p>
+          ) : (
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+              <p className="type-title text-foreground">{progress.babySize.label}</p>
+              <p className="text-base text-muted-foreground tabular-nums">
+                {formatSize(progress.babySize.size)}
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
     </article>
   );
 }
