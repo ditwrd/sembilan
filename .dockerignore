@@ -1,0 +1,17 @@
+.git
+.github
+.agents
+prompt.md
+.env
+.data
+data
+docs
+bin
+web/node_modules
+web/dist
+web/playwright-report
+web/test-results
+web/coverage
+*.db
+*.db-shm
+*.db-wal

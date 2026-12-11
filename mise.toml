@@ -1,0 +1,57 @@
+[settings]
+# Scoped to this repo so the exact Bend 2.0.41 GitHub release is installable.
+# It does not license floating versions: every tool below is pinned exact.
+minimum_release_age = "0d"
+# The workstation's global config pins a Darwin-only helper; on Linux it makes
+# every `mise exec` in any repo fail during install. It is unrelated to this
+# repo, so the repo-scoped settings ignore it.
+disable_tools = ["aqua:aws/session-manager-plugin"]
+
+[tools]
+go = "1.27.5"
+bun = "1.4.0"
+golangci-lint = "2.16.0"
+goreleaser = "2.20.5"
+"github:bendlang/bend" = "2.0.41"
+"go:golang.org/x/vuln/cmd/govulncheck" = "v1.11.0"
+
+[tasks.setup]
+run = "cd web && bun install --frozen-lockfile && cd .. && go mod download"
+
+[tasks.api]
+run = "go run ./cmd/sembilan"
+
+[tasks.web]
+run = "cd web && bun run dev"
+
+[tasks.web-build]
+run = "cd web && bun install --frozen-lockfile && bun --bun run build && cd .. && mkdir -p internal/web/dist && rm -rf internal/web/dist/* && cp -R web/dist/. internal/web/dist/"
+
+[tasks.build]
+depends = ["web-build"]
+run = "go build -trimpath -o bin/sembilan ./cmd/sembilan"
+
+[tasks.test]
+run = "go test ./... -count=1"
+
+[tasks.lint]
+run = "golangci-lint run ./..."
+
+[tasks.proof]
+run = "bend PROOF.bend"
+
+[tasks.vuln]
+run = "govulncheck ./..."
+
+[tasks.web-lint]
+run = "cd web && bun --bun run lint"
+
+[tasks.web-check]
+run = "cd web && bun install --frozen-lockfile && bun --bun run lint && bun --bun run check"
+
+[tasks.e2e]
+depends = ["web-build"]
+run = "go build -trimpath -o bin/sembilan ./cmd/sembilan && cd web && bun --bun run e2e"
+
+[tasks.ci]
+depends = ["proof", "lint", "test", "vuln", "web-check", "e2e"]

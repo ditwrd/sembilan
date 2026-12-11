@@ -1,0 +1,16 @@
+/internal/web/dist/*
+!/internal/web/dist/.gitkeep
+/.cloudflare/
+/web/node_modules/
+/web/dist/
+/web/playwright-report/
+/web/test-results/
+/web/coverage/
+/data/
+/.data/
+/bin/
+*.db
+*.db-shm
+*.db-wal
+.env
+prompt.md
