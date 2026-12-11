@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Sembilan mark: nine months in a grid, the current one taller">
+  <style>
+    .mark-bg{fill:#EDF0EC}
+    .mark-tick{fill:#14201C}
+    .mark-current{fill:#B7791F}
+    @media (prefers-color-scheme: dark) {
+      .mark-bg{fill:#0D1412}
+      .mark-tick{fill:#E6EAE4}
+      .mark-current{fill:#D9A441}
+    }
+  </style>
+  <rect width="512" height="512" class="mark-bg"/>
+<rect x="127.451" y="107.154" width="27.063" height="81.189" rx="3.789" class="mark-tick"/>
+<rect x="242.469" y="66.56" width="27.063" height="121.783" rx="3.789" class="mark-current"/>
+<rect x="357.486" y="110.537" width="27.063" height="77.806" rx="3.789" class="mark-tick"/>
+<rect x="127.451" y="242.469" width="27.063" height="74.423" rx="3.789" class="mark-tick"/>
+<rect x="242.469" y="239.086" width="27.063" height="77.806" rx="3.789" class="mark-tick"/>
+<rect x="357.486" y="239.086" width="27.063" height="77.806" rx="3.789" class="mark-tick"/>
+<rect x="127.451" y="367.634" width="27.063" height="77.806" rx="3.789" class="mark-tick"/>
+<rect x="242.469" y="371.017" width="27.063" height="74.423" rx="3.789" class="mark-tick"/>
+<rect x="357.486" y="364.251" width="27.063" height="81.189" rx="3.789" class="mark-tick"/>
+</svg>
