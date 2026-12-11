@@ -76,6 +76,22 @@ export async function resultText(page: Page): Promise<string> {
   return region.innerText();
 }
 
+export async function setDueDate(page: Page, days: number): Promise<string> {
+  const due = formatOffset(days);
+
+  await page.getByRole("radio", { name: "I know the due date" }).click();
+  await page.locator('input[name="dueDate"]').fill(due);
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/settings") && response.request().method() === "PUT",
+    ),
+    page.getByRole("button", { name: "Update due date" }).click(),
+  ]);
+
+  return due;
+}
+
 export function formatOffset(days: number): string {
   const date = new Date();
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { assertNoOverflow, formatOffset, login, watchConsole } from "./helpers";
+import { assertNoOverflow, login, setDueDate, watchConsole } from "./helpers";
 
 test("today shows the current week, size, and next milestone", async ({ page }) => {
   const consoleErrors = watchConsole(page);
@@ -31,11 +31,9 @@ test("changing the due date in settings persists across reloads", async ({ page 
   await login(page);
   await page.getByRole("link", { name: "Settings" }).click();
 
-  await page.getByRole("radio", { name: "I know the due date" }).click();
-  await page.locator('input[name="dueDate"]').fill(formatOffset(150));
-  await page.getByRole("button", { name: "Update due date" }).click();
-  await expect(page.getByRole("paragraph").filter({ hasText: /current due date/i })).toBeVisible();
+  const firstDue = await setDueDate(page, 150);
 
+  await expect(page.getByRole("paragraph").filter({ hasText: /current due date/i })).toBeVisible();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/18/);
   await page.reload();
@@ -43,8 +41,12 @@ test("changing the due date in settings persists across reloads", async ({ page 
   await assertNoOverflow(page);
 
   await page.getByRole("link", { name: "Settings" }).click();
-  await page.locator('input[name="dueDate"]').fill(formatOffset(196));
-  await page.getByRole("button", { name: "Update due date" }).click();
+  await expect(page.locator('input[name="dueDate"]')).toHaveValue(firstDue);
+
+  const secondDue = await setDueDate(page, 196);
+
+  await page.reload();
+  await expect(page.locator('input[name="dueDate"]')).toHaveValue(secondDue);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/12/);
 });
