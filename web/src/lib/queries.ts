@@ -16,6 +16,14 @@ export const queryKeys = {
   timeline: ["timeline"] as const,
 };
 
+function stateQueryKey(demo: boolean) {
+  return ["state", { demo }] as const;
+}
+
+function timelineQueryKey(demo: boolean) {
+  return ["timeline", { demo }] as const;
+}
+
 export function sessionQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.session,
@@ -25,18 +33,18 @@ export function sessionQueryOptions() {
   });
 }
 
-export function stateQueryOptions() {
+export function stateQueryOptions(demo = false) {
   return queryOptions({
-    queryKey: queryKeys.state,
-    queryFn: getState,
+    queryKey: stateQueryKey(demo),
+    queryFn: () => getState(demo),
     staleTime: 30_000,
   });
 }
 
-export function timelineQueryOptions() {
+export function timelineQueryOptions(demo = false) {
   return queryOptions({
-    queryKey: queryKeys.timeline,
-    queryFn: getTimeline,
+    queryKey: timelineQueryKey(demo),
+    queryFn: () => getTimeline(demo),
     staleTime: 5 * 60_000,
   });
 }
@@ -45,12 +53,12 @@ export function useSession() {
   return useQuery(sessionQueryOptions());
 }
 
-export function useAppState() {
-  return useQuery(stateQueryOptions());
+export function useAppState({ demo = false }: { demo?: boolean } = {}) {
+  return useQuery(stateQueryOptions(demo));
 }
 
-export function useTimeline() {
-  return useQuery(timelineQueryOptions());
+export function useTimeline(demo = false) {
+  return useQuery(timelineQueryOptions(demo));
 }
 
 export function useSaveSettings() {
@@ -59,7 +67,7 @@ export function useSaveSettings() {
   return useMutation({
     mutationFn: (input: SettingsInput) => putSettings(input),
     onSuccess: (state: AppState) => {
-      queryClient.setQueryData(queryKeys.state, state);
+      queryClient.setQueryData(stateQueryKey(false), state);
       void queryClient.invalidateQueries({ queryKey: queryKeys.timeline });
     },
   });

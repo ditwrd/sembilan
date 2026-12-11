@@ -558,8 +558,11 @@ export async function logout(): Promise<void> {
   await requestPayload("POST", "/api/logout", undefined);
 }
 
-export async function getState(): Promise<AppState> {
-  return parsePayload(await requestPayload("GET", "/api/state", undefined), AppState);
+export async function getState(demo = false): Promise<AppState> {
+  return parsePayload(
+    await requestPayload("GET", demo ? "/api/state?demo=1" : "/api/state", undefined),
+    AppState,
+  );
 }
 
 export async function putSettings(input: SettingsInput): Promise<AppState> {
@@ -570,8 +573,11 @@ export async function deleteSettings(): Promise<void> {
   await requestPayload("DELETE", "/api/settings", undefined);
 }
 
-export async function getTimeline(): Promise<Timeline> {
-  return parsePayload(await requestPayload("GET", "/api/timeline", undefined), Timeline);
+export async function getTimeline(demo = false): Promise<Timeline> {
+  return parsePayload(
+    await requestPayload("GET", demo ? "/api/timeline?demo=1" : "/api/timeline", undefined),
+    Timeline,
+  );
 }
 
 export async function downloadCalendar(): Promise<void> {

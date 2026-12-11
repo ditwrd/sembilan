@@ -13,8 +13,11 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
+import { Route as AuthenticatedDemoRouteImport } from './routes/_authenticated.demo'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated.settings'
 import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated.timeline'
+import { Route as AuthenticatedDemoTimelineRouteImport } from './routes/_authenticated.demo.timeline'
+import { Route as AuthenticatedDemoToolsRouteImport } from './routes/_authenticated.demo.tools'
 import { Route as AuthenticatedToolsIndexRouteImport } from './routes/_authenticated.tools.index'
 import { Route as AuthenticatedToolsSlugRouteImport } from './routes/_authenticated.tools.$slug'
 
@@ -37,6 +40,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedDemoRoute = AuthenticatedDemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -46,6 +54,17 @@ const AuthenticatedTimelineRoute = AuthenticatedTimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
   getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDemoTimelineRoute =
+  AuthenticatedDemoTimelineRouteImport.update({
+    id: '/timeline',
+    path: '/timeline',
+    getParentRoute: () => AuthenticatedDemoRoute,
+  } as any)
+const AuthenticatedDemoToolsRoute = AuthenticatedDemoToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => AuthenticatedDemoRoute,
 } as any)
 const AuthenticatedToolsIndexRoute = AuthenticatedToolsIndexRouteImport.update({
   id: '/tools/',
@@ -62,17 +81,23 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
+  '/demo': typeof AuthenticatedDemoRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRoute
   '/timeline': typeof AuthenticatedTimelineRoute
+  '/demo/timeline': typeof AuthenticatedDemoTimelineRoute
+  '/demo/tools': typeof AuthenticatedDemoToolsRoute
   '/tools/$slug': typeof AuthenticatedToolsSlugRoute
   '/tools/': typeof AuthenticatedToolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
+  '/demo': typeof AuthenticatedDemoRouteWithChildren
   '/settings': typeof AuthenticatedSettingsRoute
   '/timeline': typeof AuthenticatedTimelineRoute
   '/': typeof AuthenticatedIndexRoute
+  '/demo/timeline': typeof AuthenticatedDemoTimelineRoute
+  '/demo/tools': typeof AuthenticatedDemoToolsRoute
   '/tools/$slug': typeof AuthenticatedToolsSlugRoute
   '/tools': typeof AuthenticatedToolsIndexRoute
 }
@@ -81,9 +106,12 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/setup': typeof SetupRoute
+  '/_authenticated/demo': typeof AuthenticatedDemoRouteWithChildren
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/demo/timeline': typeof AuthenticatedDemoTimelineRoute
+  '/_authenticated/demo/tools': typeof AuthenticatedDemoToolsRoute
   '/_authenticated/tools/$slug': typeof AuthenticatedToolsSlugRoute
   '/_authenticated/tools/': typeof AuthenticatedToolsIndexRoute
 }
@@ -93,17 +121,23 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/setup'
+    | '/demo'
     | '/settings'
     | '/timeline'
+    | '/demo/timeline'
+    | '/demo/tools'
     | '/tools/$slug'
     | '/tools/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/setup'
+    | '/demo'
     | '/settings'
     | '/timeline'
     | '/'
+    | '/demo/timeline'
+    | '/demo/tools'
     | '/tools/$slug'
     | '/tools'
   id:
@@ -111,9 +145,12 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/login'
     | '/setup'
+    | '/_authenticated/demo'
     | '/_authenticated/settings'
     | '/_authenticated/timeline'
     | '/_authenticated/'
+    | '/_authenticated/demo/timeline'
+    | '/_authenticated/demo/tools'
     | '/_authenticated/tools/$slug'
     | '/_authenticated/tools/'
   fileRoutesById: FileRoutesById
@@ -154,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/demo': {
+      id: '/_authenticated/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof AuthenticatedDemoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -167,6 +211,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/timeline'
       preLoaderRoute: typeof AuthenticatedTimelineRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/demo/timeline': {
+      id: '/_authenticated/demo/timeline'
+      path: '/timeline'
+      fullPath: '/demo/timeline'
+      preLoaderRoute: typeof AuthenticatedDemoTimelineRouteImport
+      parentRoute: typeof AuthenticatedDemoRoute
+    }
+    '/_authenticated/demo/tools': {
+      id: '/_authenticated/demo/tools'
+      path: '/tools'
+      fullPath: '/demo/tools'
+      preLoaderRoute: typeof AuthenticatedDemoToolsRouteImport
+      parentRoute: typeof AuthenticatedDemoRoute
     }
     '/_authenticated/tools/': {
       id: '/_authenticated/tools/'
@@ -185,7 +243,21 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedDemoRouteChildren {
+  AuthenticatedDemoTimelineRoute: typeof AuthenticatedDemoTimelineRoute
+  AuthenticatedDemoToolsRoute: typeof AuthenticatedDemoToolsRoute
+}
+
+const AuthenticatedDemoRouteChildren: AuthenticatedDemoRouteChildren = {
+  AuthenticatedDemoTimelineRoute: AuthenticatedDemoTimelineRoute,
+  AuthenticatedDemoToolsRoute: AuthenticatedDemoToolsRoute,
+}
+
+const AuthenticatedDemoRouteWithChildren =
+  AuthenticatedDemoRoute._addFileChildren(AuthenticatedDemoRouteChildren)
+
 interface AuthenticatedRouteChildren {
+  AuthenticatedDemoRoute: typeof AuthenticatedDemoRouteWithChildren
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -194,6 +266,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedDemoRoute: AuthenticatedDemoRouteWithChildren,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
