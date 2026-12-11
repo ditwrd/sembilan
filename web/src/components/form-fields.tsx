@@ -1,13 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -46,7 +39,9 @@ export function TextField({
 
   return (
     <Field data-invalid={invalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <label htmlFor={field.name} className="type-label text-muted-foreground">
+        {label}
+      </label>
       <Input
         id={field.name}
         name={field.name}
@@ -61,10 +56,15 @@ export function TextField({
         aria-describedby={describedBy(field, description !== undefined)}
         onBlur={field.handleBlur}
         onChange={(event) => field.handleChange(event.target.value)}
-        className="h-11 rounded-none border-line bg-surface px-3"
+        className="h-11 rounded-sm border-line bg-surface px-3"
       />
       {description === undefined ? null : (
-        <FieldDescription id={`${field.name}-description`}>{description}</FieldDescription>
+        <FieldDescription
+          id={`${field.name}-description`}
+          className="type-small text-muted-foreground"
+        >
+          {description}
+        </FieldDescription>
       )}
       <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />
     </Field>
@@ -76,7 +76,9 @@ export function DateField(props: TextFieldProps) {
 
   return (
     <Field data-invalid={invalid}>
-      <FieldLabel htmlFor={props.field.name}>{props.label}</FieldLabel>
+      <label htmlFor={props.field.name} className="type-label text-muted-foreground">
+        {props.label}
+      </label>
       <Input
         id={props.field.name}
         name={props.field.name}
@@ -89,10 +91,13 @@ export function DateField(props: TextFieldProps) {
         aria-describedby={describedBy(props.field, props.description !== undefined)}
         onBlur={props.field.handleBlur}
         onChange={(event) => props.field.handleChange(event.target.value)}
-        className="h-11 rounded-none border-line bg-surface px-3"
+        className="h-11 rounded-sm border-line bg-surface px-3"
       />
       {props.description === undefined ? null : (
-        <FieldDescription id={`${props.field.name}-description`}>
+        <FieldDescription
+          id={`${props.field.name}-description`}
+          className="type-small text-muted-foreground"
+        >
           {props.description}
         </FieldDescription>
       )}
@@ -114,7 +119,9 @@ export function NumberField({
 
   return (
     <Field data-invalid={invalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      <label htmlFor={field.name} className="type-label text-muted-foreground">
+        {label}
+      </label>
       <Input
         id={field.name}
         name={field.name}
@@ -130,10 +137,15 @@ export function NumberField({
         onChange={(event) =>
           field.handleChange(event.target.value === "" ? Number.NaN : Number(event.target.value))
         }
-        className="h-11 rounded-none border-line bg-surface px-3 tabular-nums"
+        className="h-11 rounded-sm border-line bg-surface px-3 tabular-nums"
       />
       {description === undefined ? null : (
-        <FieldDescription id={`${field.name}-description`}>{description}</FieldDescription>
+        <FieldDescription
+          id={`${field.name}-description`}
+          className="type-small text-muted-foreground"
+        >
+          {description}
+        </FieldDescription>
       )}
       <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />
     </Field>
@@ -167,11 +179,12 @@ export function ChoiceGroup({ field, legend, description, choices }: ChoiceGroup
           : `${field.name}-description ${field.name}-error`
       }
     >
-      <FieldLegend variant="label" className="mb-2 text-ink">
-        {legend}
-      </FieldLegend>
+      <legend className="type-label text-muted-foreground">{legend}</legend>
       {description === undefined ? null : (
-        <FieldDescription id={`${field.name}-description`} className="mb-2">
+        <FieldDescription
+          id={`${field.name}-description`}
+          className="mb-2 type-small text-muted-foreground"
+        >
           {description}
         </FieldDescription>
       )}
@@ -179,12 +192,12 @@ export function ChoiceGroup({ field, legend, description, choices }: ChoiceGroup
         value={selected}
         onValueChange={(value) => field.handleChange(value)}
         onBlur={field.handleBlur}
-        className="gap-1"
+        className="mt-3 gap-0 divide-y divide-line border-t border-line"
       >
         {choices.map((choice) => (
-          <div key={choice.value} className="flex min-h-11 items-center gap-3">
+          <div key={choice.value} className="flex min-h-11 items-center gap-3 py-3">
             <RadioGroupItem id={`${field.name}-${choice.value}`} value={choice.value} />
-            <Label htmlFor={`${field.name}-${choice.value}`} className="text-sm text-ink">
+            <Label htmlFor={`${field.name}-${choice.value}`} className="text-base text-foreground">
               {choice.label}
             </Label>
           </div>
@@ -197,7 +210,7 @@ export function ChoiceGroup({ field, legend, description, choices }: ChoiceGroup
 
 export function FormAlert({ message }: { message: string }) {
   return (
-    <div role="alert" className="border border-error/40 bg-error/10 px-3 py-2 text-sm text-error">
+    <div role="alert" className="border-t border-line pt-3 type-small text-error">
       {message}
     </div>
   );

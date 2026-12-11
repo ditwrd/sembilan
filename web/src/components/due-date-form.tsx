@@ -160,7 +160,7 @@ export function DueDateForm({ initialDueDate, submitLabel, onSaved }: DueDateFor
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 w-full rounded-none bg-primary px-5 text-sm text-primary-foreground hover:bg-ink/90 sm:w-auto"
+              className="h-11 w-full rounded-sm bg-foreground px-5 text-sm text-background hover:bg-[var(--accent)] hover:text-surface"
             >
               {isSubmitting ? "Saving…" : submitLabel}
             </Button>

@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 
 import { DueDateForm } from "@/components/due-date-form";
 import { sessionQueryOptions, stateQueryOptions, useAppState } from "@/lib/queries";
@@ -25,27 +25,40 @@ function SetupPage() {
   const state = useAppState();
 
   return (
-    <section className="mx-auto max-w-lg py-8 sm:py-12">
-      <p className="text-xs tracking-[0.16em] text-muted uppercase">One question</p>
-      <h1 className="mt-2 font-serif text-4xl text-ink">When is the baby due?</h1>
-      <p className="mt-3 text-muted">
-        One date is enough to start the measure. You can change it later in settings.
-      </p>
+    <section className="mx-auto flex w-full max-w-[720px] flex-col justify-center px-5 sm:h-full sm:px-10">
+      <div className="grid gap-12 sm:grid-cols-[minmax(0,1fr)_380px] sm:gap-16">
+        <div className="min-w-0">
+          <p className="type-label text-muted-foreground">One question</p>
+          <h1 className="mt-4 type-display text-foreground">When is the baby due?</h1>
+          <p className="mt-4 type-small max-w-[34ch] text-muted-foreground">
+            One date is enough to start the measure. You can change it later in settings.
+          </p>
+        </div>
 
-      <div className="mt-8">
-        <DueDateForm
-          submitLabel="Start the measure"
-          onSaved={() => {
-            void navigate({ to: "/" });
-          }}
-        />
+        <div className="min-w-0 sm:pt-2">
+          <DueDateForm
+            submitLabel="Start the measure"
+            onSaved={() => {
+              void navigate({ to: "/" });
+            }}
+          />
+
+          <p className="mt-6 type-small">
+            <Link
+              to="/demo"
+              className="inline-flex min-h-11 items-center text-muted-foreground underline decoration-line underline-offset-4 hover:text-foreground hover:decoration-signal"
+            >
+              Preview with sample data
+            </Link>
+          </p>
+
+          {state.data === undefined ? null : (
+            <p className="mt-6 type-small text-muted-foreground">
+              Today is {state.data.today} in {state.data.timezone}.
+            </p>
+          )}
+        </div>
       </div>
-
-      {state.data === undefined ? null : (
-        <p className="mt-6 text-xs text-muted">
-          Today is {state.data.today} in {state.data.timezone}.
-        </p>
-      )}
     </section>
   );
 }

@@ -32,12 +32,16 @@
   --color-ring: var(--ring);
 
   --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
   --color-line: var(--line);
   --color-signal: var(--signal);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-error: var(--error);
   --color-info: var(--info);
+  --color-band-first: var(--band-first);
+  --color-band-second: var(--band-second);
+  --color-band-third: var(--band-third);
 
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: var(--radius);
@@ -46,18 +50,23 @@
 }
 
 :root {
-  /* "The measure" light tokens (§9.1) */
-  --bg: #edf0ec;
-  --surface: #f7f8f5;
-  --ink: #14201c;
-  --muted: #5b6862;
-  --line: #c9d1cb;
-  --accent: #b7791f;
+  /* "Sembilan Almanac" light tokens (DESIGN.md) */
+  --bg: #f4eee3;
+  --surface: #fcf8f0;
+  --surface-sunk: #ede5d7;
+  --ink: #191512;
+  --muted: #6a5f51;
+  --line: #d9cdba;
+  --accent: #9b3a26;
+  --signal: #8f6114;
+  --band-first: #5b6f55;
+  --band-second: #9b3a26;
+  --band-third: #8f6114;
 
   --success: #2f6b4f;
-  --warning: #9a6a1e;
-  --error: #a6402d;
-  --info: #3e6b7a;
+  --warning: #8f6114;
+  --error: #a3341f;
+  --info: #3b6472;
 
   /* shadcn theme variables mapped onto the tokens above */
   --background: var(--bg);
@@ -76,24 +85,28 @@
   --border: var(--line);
   --input: var(--line);
   --ring: var(--ink);
-  --signal: var(--accent);
 
-  /* Rectangular controls: radii stay in the 2–4px range (§9.1) */
-  --radius: 0.25rem;
+  /* Square instrument: radii stay at 0–2px (DESIGN.md > Shapes) */
+  --radius: 0.125rem;
 }
 
 .dark {
-  --bg: #0d1412;
-  --surface: #141d19;
-  --ink: #e6eae4;
-  --muted: #93a19a;
-  --line: #2a3731;
-  --accent: #d9a441;
+  --bg: #14110d;
+  --surface: #1d1914;
+  --surface-sunk: #100e0b;
+  --ink: #f2eadb;
+  --muted: #a99d8a;
+  --line: #382f26;
+  --accent: #e2724e;
+  --signal: #e0a94c;
+  --band-first: #9aad8b;
+  --band-second: #e2724e;
+  --band-third: #e0a94c;
 
   --success: #3d815f;
-  --warning: #b98534;
-  --error: #c2553f;
-  --info: #56889a;
+  --warning: #e0a94c;
+  --error: #e0704f;
+  --info: #7ba7b5;
 
   --background: var(--bg);
   --foreground: var(--ink);
@@ -111,7 +124,6 @@
   --border: var(--line);
   --input: var(--line);
   --ring: var(--ink);
-  --signal: var(--accent);
 }
 
 @layer base {
@@ -130,6 +142,21 @@
     @apply bg-background text-foreground;
     position: relative;
     min-height: 100dvh;
+    font-size: 16px;
+    line-height: 1.6;
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* A 3% paper grain, printed once for the whole page. */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   /* Keep portals above app content. */
@@ -148,6 +175,11 @@
     outline-offset: 2px;
   }
 
+  ::selection {
+    background: var(--accent);
+    color: var(--surface);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -157,6 +189,79 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  .type-label {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 550;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .type-display {
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 7vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+
+  .type-week {
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 17vw, 6.5rem);
+    font-weight: 300;
+    line-height: 0.84;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-title {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .type-subtitle {
+    font-family: var(--font-sans);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  .type-numeral {
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-small {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* Full-bleed hairline: a printed rule that runs past the measured column. */
+  .rule-bleed {
+    position: relative;
+  }
+
+  .rule-bleed::before {
+    content: "";
+    position: absolute;
+    inset-inline: -100vw;
+    top: 0;
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
   }
 }
 
@@ -178,7 +283,7 @@
 }
 
 .route-enter {
-  animation: route-in 200ms ease-out both;
+  animation: route-in 220ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 @keyframes measure-draw {
@@ -192,5 +297,5 @@
 
 .measure-current {
   transform-origin: bottom;
-  animation: measure-draw 500ms ease-out both;
+  animation: measure-draw 500ms cubic-bezier(0.2, 0, 0, 1) both;
 }

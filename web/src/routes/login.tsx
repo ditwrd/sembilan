@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ApiError, login } from "@/lib/api";
 import { queryKeys, sessionQueryOptions } from "@/lib/queries";
@@ -47,47 +47,60 @@ function LoginPage() {
   }
 
   return (
-    <section className="mx-auto max-w-sm py-10 sm:py-16">
-      <h1 className="font-serif text-4xl text-ink">Sembilan</h1>
-      <p className="mt-3 text-muted">Enter the password to open the measure.</p>
-
-      <form
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-        className="mt-8 flex flex-col gap-5"
-      >
-        <Field>
-          <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            autoFocus
-            value={password}
-            aria-invalid={error !== null}
-            aria-describedby={error === null ? undefined : "password-error"}
-            onChange={(event) => setPassword(event.target.value)}
-            className="h-11 rounded-none border-line bg-surface px-3"
-          />
-        </Field>
-
-        {error === null ? null : (
-          <p id="password-error" role="alert" className="text-sm text-error">
-            {error}
+    <section className="mx-auto flex w-full max-w-[720px] flex-col px-5 sm:h-full sm:justify-center sm:px-10">
+      <div className="grid gap-12 sm:grid-cols-[minmax(0,1fr)_380px] sm:gap-16">
+        <div className="min-w-0">
+          <h1 className="type-display text-foreground">Sembilan</h1>
+          <p className="mt-4 type-small max-w-[34ch] text-muted-foreground">
+            Enter the password to open the measure.
           </p>
-        )}
+        </div>
 
-        <Button
-          type="submit"
-          disabled={pending || password.length === 0}
-          className="h-11 w-full rounded-none bg-primary px-5 text-sm text-primary-foreground hover:bg-ink/90"
+        <form
+          onSubmit={(event) => {
+            void submit(event);
+          }}
+          className="flex min-w-0 flex-col gap-6 sm:pt-2"
         >
-          {pending ? "Opening…" : "Open Sembilan"}
-        </Button>
-      </form>
+          <Field>
+            <label htmlFor="password" className="type-label text-muted-foreground">
+              Password
+            </label>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              autoFocus
+              value={password}
+              aria-invalid={error !== null}
+              aria-describedby={error === null ? undefined : "password-error"}
+              onChange={(event) => setPassword(event.target.value)}
+              className="h-11 rounded-sm border-line bg-surface px-3"
+            />
+          </Field>
+
+          {error === null ? null : (
+            <p
+              id="password-error"
+              role="alert"
+              className="type-small border-t border-line pt-3 text-error"
+            >
+              {error}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            variant="ghost"
+            disabled={pending || password.length === 0}
+            className="h-11 w-full rounded-sm bg-[var(--foreground)] text-[var(--background)] hover:bg-[var(--accent)] hover:text-[var(--surface)] disabled:bg-[var(--surface-sunk)] disabled:text-[var(--muted)] disabled:opacity-100"
+          >
+            {pending ? "Opening…" : "Open Sembilan"}
+          </Button>
+        </form>
+      </div>
     </section>
   );
 }

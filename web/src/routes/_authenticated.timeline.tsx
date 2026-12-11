@@ -48,9 +48,21 @@ function trimesterLabel(index: number): string {
   return "Third trimester";
 }
 
+function bandClass(index: number): string {
+  if (index === 1) return "bg-band-first";
+
+  if (index === 2) return "bg-band-second";
+
+  return "bg-band-third";
+}
+
 function TimelinePage() {
-  const timeline = useTimeline();
-  const state = useAppState();
+  return <TimelineContent />;
+}
+
+export function TimelineContent({ demo = false }: { demo?: boolean }) {
+  const timeline = useTimeline(demo);
+  const state = useAppState({ demo });
   const [downloading, setDownloading] = useState(false);
 
   async function download() {
@@ -74,7 +86,11 @@ function TimelinePage() {
   }
 
   if (timeline.data === undefined) {
-    return <p className="py-16 text-sm text-muted">Loading timeline…</p>;
+    return (
+      <p className="mx-auto w-full max-w-[720px] px-5 py-16 text-sm text-muted-foreground sm:px-10">
+        Loading timeline…
+      </p>
+    );
   }
 
   const current = timeline.data.current;
@@ -82,93 +98,133 @@ function TimelinePage() {
   const groups = groupWeeks(timeline.data.weeks);
 
   return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs tracking-[0.16em] text-muted uppercase">Forty weeks</p>
-          <h1 className="mt-1 font-serif text-4xl text-ink">Timeline</h1>
-          <p className="mt-2 text-sm text-muted">
-            {current === null
-              ? "No current week. The date is outside the forty-week window."
-              : `Now: week ${current.weekDisplay}, medical week ${current.medicalWeek}.`}
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={downloading}
-          onClick={() => void download()}
-          className="h-11 shrink-0 rounded-none border-line bg-surface px-4 hover:border-ink hover:bg-surface"
-        >
-          {downloading ? "Preparing…" : "Download .ics"}
-        </Button>
-      </header>
+    <div className="mx-auto w-full max-w-[720px] overflow-x-clip px-5 sm:px-10">
+      <article className="flex flex-col gap-10">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="type-label text-muted-foreground">Forty weeks</p>
+            <h1 className="type-title mt-2 text-foreground">Timeline</h1>
+            <p className="type-small mt-2 text-muted-foreground">
+              {current === null
+                ? "No current week. The date is outside the forty-week window."
+                : `Now: week ${current.weekDisplay}, medical week ${current.medicalWeek}.`}
+            </p>
+          </div>
+          {demo ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={downloading}
+              onClick={() => void download()}
+              className="type-label h-11 shrink-0 rounded-sm border-line bg-surface px-4 text-muted-foreground hover:border-foreground hover:text-foreground"
+            >
+              {downloading ? "Preparing…" : "Download .ics"}
+            </Button>
+          )}
+        </header>
 
-      <div className="flex flex-col gap-8">
-        {groups.map((group) => (
-          <section key={group.trimester} aria-labelledby={`trimester-${group.trimester}`}>
-            <div className="flex items-baseline gap-3 border-b border-line pb-1">
-              <h2
-                id={`trimester-${group.trimester}`}
-                className="text-xs tracking-[0.16em] text-muted uppercase"
-              >
-                {trimesterLabel(group.trimester)}
-              </h2>
-              <span className="text-xs text-muted tabular-nums">
-                T{group.trimester} · {group.weeks.length} weeks
-              </span>
-            </div>
-            <ol className="divide-y divide-line/70">
-              {group.weeks.map((week) => (
-                <li
-                  key={week.medicalWeek}
-                  aria-current={week.current ? "step" : undefined}
-                  className={cn(
-                    "grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 py-3 pl-2",
-                    week.trimester === 2 && "bg-line/5",
-                    week.trimester === 3 && "bg-signal/5",
-                    week.current && "border-l-2 border-signal bg-signal/5 pl-3",
-                  )}
+        <div className="flex flex-col gap-10">
+          {groups.map((group) => (
+            <section
+              key={group.trimester}
+              aria-labelledby={`trimester-${group.trimester}`}
+              className="flex flex-col"
+            >
+              <div className="rule-bleed flex items-baseline justify-between gap-3 pt-3 pb-2">
+                <h2
+                  id={`trimester-${group.trimester}`}
+                  className="type-label flex items-center gap-2 text-muted-foreground"
                 >
                   <span
-                    className={cn(
-                      "font-serif text-xl leading-none tabular-nums",
-                      week.current ? "text-signal" : "text-ink",
-                    )}
-                  >
-                    {week.medicalWeek}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-sm text-ink tabular-nums">
-                      {formatDateRange(week.start, week.end)}
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted">
-                      {week.babySize === null
-                        ? "Comparison starts at week 4"
-                        : `${week.babySize.label} · ${week.babySize.size}`}
-                    </p>
-                    {week.milestones.map((milestone) => (
-                      <p key={milestone.id} className="mt-1 text-xs text-signal">
-                        {milestone.label}
-                      </p>
-                    ))}
-                  </div>
-                  <span className="text-xs text-muted">
-                    {week.current ? "Now" : `T${week.trimester}`}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
+                    aria-hidden="true"
+                    className={cn("h-3 w-[3px] shrink-0", bandClass(group.trimester))}
+                  />
+                  {trimesterLabel(group.trimester)}
+                </h2>
+                <span className="type-small text-muted-foreground tabular-nums">
+                  T{group.trimester} · {group.weeks.length} weeks
+                </span>
+              </div>
+              <ol className="flex flex-col">
+                {group.weeks.map((week) => {
+                  const currentWeek = week.current;
 
-      {dueDate === undefined ? null : (
-        <footer className="border-t border-line pt-4">
-          <p className="text-xs tracking-[0.16em] text-muted uppercase">Due date</p>
-          <p className="mt-1 font-serif text-2xl text-ink">{formatDate(dueDate)}</p>
-        </footer>
-      )}
-    </article>
+                  return (
+                    <li
+                      key={week.medicalWeek}
+                      aria-current={currentWeek ? "step" : undefined}
+                      className={cn(
+                        "relative grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-4 border-t border-line py-3 pl-3",
+                        currentWeek
+                          ? "border-l-2 border-l-[color:var(--accent)] bg-surface"
+                          : "border-l-2 border-l-transparent",
+                      )}
+                    >
+                      {currentWeek ? null : (
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "absolute inset-y-0 left-0 w-[3px]",
+                            bandClass(week.trimester),
+                          )}
+                        />
+                      )}
+                      <span
+                        className={cn(
+                          "type-numeral",
+                          currentWeek ? "font-medium text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {week.medicalWeek}
+                      </span>
+                      <div className="min-w-0">
+                        <p
+                          className={cn(
+                            "type-small tabular-nums",
+                            currentWeek ? "font-medium text-foreground" : "text-muted-foreground",
+                          )}
+                        >
+                          {formatDateRange(week.start, week.end)}
+                        </p>
+                        <p
+                          className={cn(
+                            "type-small mt-1",
+                            currentWeek ? "text-foreground" : "text-muted-foreground",
+                          )}
+                        >
+                          {week.babySize === null
+                            ? "Comparison starts at week 4"
+                            : `${week.babySize.label} · ${week.babySize.size}`}
+                        </p>
+                        {week.milestones.map((milestone) => (
+                          <p key={milestone.id} className="type-label mt-2 text-signal">
+                            {milestone.label}
+                          </p>
+                        ))}
+                      </div>
+                      <span
+                        className={cn(
+                          "type-small tabular-nums",
+                          currentWeek ? "font-medium text-foreground" : "text-muted-foreground",
+                        )}
+                      >
+                        {currentWeek ? "Now" : `T${week.trimester}`}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+        </div>
+
+        {dueDate === undefined ? null : (
+          <footer className="border-t border-line pt-4">
+            <p className="type-label text-muted-foreground">Due date</p>
+            <p className="type-numeral mt-2 text-foreground">{formatDate(dueDate)}</p>
+          </footer>
+        )}
+      </article>
+    </div>
   );
 }

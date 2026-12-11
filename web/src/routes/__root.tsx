@@ -27,7 +27,7 @@ function RootLayout() {
       <SkipLink />
       <OfflineBanner />
       <SiteHeader minimal={minimal} />
-      <main id="main" className="mx-auto w-full max-w-[680px] flex-1 px-5 py-8 sm:px-8 sm:py-12">
+      <main id="main" className="flex-1 py-8 sm:py-12">
         <div key={pathname} className="route-enter">
           <Outlet />
         </div>

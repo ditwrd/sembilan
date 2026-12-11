@@ -7,14 +7,18 @@ export const Route = createFileRoute("/_authenticated/tools/")({
 });
 
 function ToolsIndexPage() {
+  return <ToolsIndexContent />;
+}
+
+export function ToolsIndexContent() {
   const groups = toolGroups();
 
   return (
-    <article className="flex flex-col gap-10">
-      <header>
-        <p className="text-xs tracking-[0.16em] text-muted uppercase">Twelve tools</p>
-        <h1 className="mt-1 font-serif text-4xl text-ink">Tools</h1>
-        <p className="mt-3 max-w-prose text-muted">
+    <article className="mx-auto flex w-full max-w-[720px] flex-col px-5 sm:px-10">
+      <header className="border-t border-line pt-8">
+        <p className="type-label text-muted-foreground">Twelve tools</p>
+        <h1 className="type-display mt-3 text-foreground">Tools</h1>
+        <p className="type-subtitle mt-4 max-w-[60ch] text-muted-foreground">
           Twelve calculators for dating, growth, and health. Each one is a form and a result sheet,
           with the rule written above the numbers.
         </p>
@@ -24,24 +28,31 @@ function ToolsIndexPage() {
         <section key={group.id} aria-labelledby={`tool-group-${group.id}`}>
           <h2
             id={`tool-group-${group.id}`}
-            className="border-b border-line pb-1 text-xs tracking-[0.16em] text-muted uppercase"
+            className="type-label mt-12 border-t border-line pt-8 pb-2 text-muted-foreground"
           >
             {group.title}
           </h2>
-          <ol className="divide-y divide-line/70">
+          <ol>
             {group.tools.map((tool) => (
               <li key={tool.slug}>
                 <Link
                   to="/tools/$slug"
                   params={{ slug: tool.slug }}
-                  className="flex min-h-11 items-baseline gap-4 py-4 hover:bg-surface/60"
+                  className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-4 border-t border-line py-4"
                 >
-                  <span className="w-8 shrink-0 text-xs text-muted tabular-nums">
+                  <span className="type-small tabular-nums text-muted-foreground">
                     {String(tool.number).padStart(2, "0")}
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-serif text-lg text-ink">{tool.title}</span>
-                    <span className="mt-0.5 block text-sm text-muted">{tool.purpose}</span>
+                    <span className="type-title block text-xl text-foreground group-hover:underline group-focus-visible:underline decoration-1 underline-offset-4">
+                      {tool.title}
+                    </span>
+                    <span className="type-small mt-1 block text-muted-foreground">
+                      {tool.purpose}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="text-muted-foreground">
+                    →
                   </span>
                 </Link>
               </li>

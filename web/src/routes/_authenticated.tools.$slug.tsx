@@ -21,16 +21,20 @@ function ToolPage() {
   const tool = Route.useLoaderData();
 
   return (
-    <article className="flex flex-col gap-8">
+    <article className="mx-auto flex w-full max-w-[720px] flex-col px-5 sm:px-10">
       <header>
-        <p className="text-xs tracking-[0.16em] text-muted uppercase">
+        <p className="type-label text-muted-foreground">
           Tool {String(tool.number).padStart(2, "0")}
         </p>
-        <h1 className="mt-1 font-serif text-4xl text-ink">{tool.title}</h1>
-        <p className="mt-3 max-w-prose text-muted">{tool.purpose}</p>
+        <h1 className="type-display mt-3 text-foreground">{tool.title}</h1>
+        <p className="type-subtitle mt-4 max-w-[60ch] text-muted-foreground">{tool.purpose}</p>
       </header>
 
-      <ToolView slug={tool.slug} />
+      <div className="mt-8 border-t border-line" />
+
+      <div className="mt-8">
+        <ToolView slug={tool.slug} />
+      </div>
 
       <Disclaimer />
     </article>
