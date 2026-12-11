@@ -8,8 +8,8 @@ RUN bun install --frozen-lockfile
 COPY web/ ./
 RUN bun --bun run build
 
-# golang:1.26.11-bookworm, pinned by digest.
-FROM golang:1.26.11-bookworm@sha256:66c04b389c4b0a2e0f0d51f3a37de0109650887a321b2a3b8cd9f573d7490a01 AS build
+# golang:1.26.12-bookworm, pinned by digest.
+FROM golang:1.26.12-bookworm@sha256:e3f6547f673c938b5f12db74f18a76c619f4c424cdd2939a56fd8b49d18e169c AS build
 ARG VERSION=dev
 ARG COMMIT=unknown
 WORKDIR /src

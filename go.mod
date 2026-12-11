@@ -1,6 +1,6 @@
 module github.com/ditwrd/sembilan
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/gorilla/sessions v1.4.0

@@ -8,7 +8,7 @@ minimum_release_age = "0d"
 disable_tools = ["aqua:aws/session-manager-plugin"]
 
 [tools]
-go = "1.26.11"
+go = "1.26.12"
 bun = "1.4.0"
 golangci-lint = "2.16.0"
 goreleaser = "2.20.5"
