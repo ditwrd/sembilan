@@ -127,10 +127,14 @@ jobs:
           retention-days: 1
 
   e2e:
-    name: e2e
+    name: e2e (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: [bin]
+    container:
+      # Pinned Playwright image: the matching Chromium and every system
+      # dependency are already inside, so no install step runs here.
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
     strategy:
       fail-fast: false
       matrix:
@@ -139,13 +143,18 @@ jobs:
             port: 18088
           - shard: 2
             port: 18089
+          - shard: 3
+            port: 18090
+          - shard: 4
+            port: 18091
     env:
       PORT: ${{ matrix.port }}
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+
+      - uses: oven-sh/setup-bun@v2
         with:
-          cache: true
+          bun-version: 1.4.0
 
       - name: Download the server binary
         uses: actions/download-artifact@v4
@@ -156,27 +165,11 @@ jobs:
       - name: Make the server binary executable
         run: chmod +x bin/sembilan
 
-      - name: Cache Playwright browsers
-        id: pw
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          # Keep in step with @playwright/test in web/package.json.
-          key: playwright-${{ runner.os }}-1.66.0
-          restore-keys: playwright-${{ runner.os }}-
-
       - name: Install web dependencies
         run: cd web && bun install --frozen-lockfile
 
-      - name: Install Playwright Chromium
-        run: cd web && bunx playwright install chromium
-
-      - name: Install Playwright system dependencies
-        if: steps.pw.outputs.cache-hit != 'true'
-        run: cd web && bunx playwright install-deps chromium
-
       - name: End-to-end tests
-        run: cd web && bun --bun run e2e -- --shard=${{ matrix.shard }}/2
+        run: cd web && bun --bun run e2e -- --shard=${{ matrix.shard }}/4
 
       - name: Upload Playwright artifacts
         if: failure()
