@@ -18,6 +18,14 @@ it and copies none of its text, assets, or identity.
 
 One due date is stored in SQLite. Nothing else is persisted.
 
+## Screenshots
+
+| Phone, light | Desktop, light |
+|---|---|
+| ![Today](docs/screenshots/phone-light-today.png) | ![Timeline](docs/screenshots/desktop-light-timeline.png) |
+
+All screenshots use localhost and fictional data.
+
 ## Requirements
 
 - [mise](https://mise.jdx.dev/) for the pinned toolchain (Go, Bun, linters,
